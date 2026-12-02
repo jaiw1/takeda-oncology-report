@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EU oncology portfolio report (public data) for Takeda</title>
+<meta name="description" content="A one-page Power BI-style report on Fruzaqla, Iclusig, Ninlaro and Zejula using public EMA authorisation data and Eurostat cancer death rates, with the DAX measure set and the decision each visual supports.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --paper:#ffffff; --ink:#16151a; --ink-2:#55535c; --rule:#dcdae0; --soft:#f4f3f6; --canvas:#f6f5f8; --grid:#ecebef;
+  --acc:#8a1c2b; --acc2:#d9a3ab; --eu:#16151a; --part:#6b7a8f; --ok:#1f6f5c; --bad:#b3321d;
+  --sans:"Instrument Sans",-apple-system,"Segoe UI",Roboto,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--sans)}
+main{max-width:72rem;margin:0 auto;padding:2.5rem 1rem 4rem}
+h1{font-size:1.8rem;font-weight:600;line-height:1.2;margin:0;letter-spacing:-.015em;text-wrap:balance}
+h2{font-size:1.1rem;font-weight:600;margin:2.2rem 0 .3rem;padding-top:1rem;border-top:1.5px solid var(--ink)}
+h3{font-size:.9rem;font-weight:600;margin:0}
+p{margin:.6rem 0 0;max-width:50rem}
+.meta{color:var(--ink-2);font-size:.9rem;margin-top:.4rem}
+.lbl{display:inline-block;margin-top:.9rem;font-family:var(--mono);font-size:.74rem;border:1.5px solid var(--bad);color:var(--bad);border-radius:3px;padding:.15rem .45rem}
+.problem{font-size:1.05rem;margin-top:1rem}
+.cap{font-size:.78rem;color:var(--ink-2)}
+a{color:var(--ink);text-underline-offset:3px}
+select,button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+
+.report{margin-top:1.4rem;border:1.5px solid var(--ink);border-radius:8px;background:var(--canvas);padding:.9rem}
+.slicers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+.slicer{background:var(--paper);border:1px solid var(--rule);border-radius:5px;padding:.4rem .55rem}
+.slicer label{display:block;font-size:.7rem;font-weight:600;color:var(--ink-2)}
+.slicer select{width:100%;border:0;background:transparent;font-size:.86rem;padding:.1rem 0}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin-top:.6rem}
+.card{background:var(--paper);border:1px solid var(--rule);border-radius:5px;padding:.55rem .7rem;min-width:0}
+.card .k{font-size:.72rem;color:var(--ink-2)}
+.card .v{font-size:1.3rem;font-weight:600;font-variant-numeric:tabular-nums;margin-top:.1rem}
+.card .m{font-family:var(--mono);font-size:.62rem;color:var(--ink-2)}
+.card .s{font-size:.72rem;color:var(--ink-2)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.6rem}
+.vis{background:var(--paper);border:1px solid var(--rule);border-radius:5px;padding:.6rem .75rem .7rem;min-width:0;display:flex;flex-direction:column}
+.vis.wide{grid-column:1/-1}
+.vis .hd{display:flex;justify-content:space-between;gap:.5rem;align-items:baseline;flex-wrap:wrap}
+.dec{margin-top:auto;padding-top:.5rem;font-size:.76rem;border-top:1px dashed var(--rule);color:var(--ink)}
+.dec b{color:var(--acc);font-weight:600}
+svg{display:block;width:100%;height:auto;margin-top:.35rem}
+svg text{font-family:var(--sans);font-size:10.5px;fill:var(--ink-2)}
+svg .dk{fill:var(--ink)}
+.lg{display:flex;flex-wrap:wrap;gap:.9rem;font-size:.72rem;color:var(--ink-2);margin-top:.2rem}
+.sw{display:inline-block;width:.7rem;height:.7rem;border-radius:2px;margin-right:.3rem;vertical-align:-1px}
+.tw{overflow-x:auto}
+table.t{border-collapse:collapse;width:100%;font-size:.78rem}
+.t th,.t td{padding:.38rem .55rem .38rem 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.t th{font-size:.7rem;color:var(--ink-2);font-weight:600;border-bottom:1px solid var(--ink);white-space:nowrap}
+.t tr.sel td{background:#f7eef0}
+.t tr{cursor:pointer}
+.pill{display:inline-block;font-size:.68rem;border-radius:3px;padding:0 .35rem;border:1px solid;white-space:nowrap}
+.pill.tk{color:var(--acc);border-color:var(--acc2);background:#fbf3f4}
+.pill.pt{color:var(--part);border-color:#c8cfd8;background:#f4f6f8}
+.flag{font-size:.68rem;color:var(--ink-2);border:1px solid var(--rule);border-radius:3px;padding:0 .3rem;margin-right:.2rem;white-space:nowrap}
+
+.takeaway{margin-top:1.1rem;padding:.9rem 1.1rem;background:var(--soft);border-left:3px solid var(--ink);max-width:none}
+pre.dax{background:#1d1b22;color:#ecebf0;border-radius:6px;padding:.9rem 1rem;font:.76rem/1.65 var(--mono);overflow-x:auto;margin:.5rem 0 0}
+pre.dax .c{color:#9a98a6} pre.dax .k{color:#e6b673} pre.dax .f{color:#8fc1e8}
+table.dm{border-collapse:collapse;width:100%;font-size:.84rem;margin-top:.4rem}
+.dm th,.dm td{padding:.4rem .7rem .4rem 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.dm th{font-weight:600;font-size:.74rem;border-bottom:1px solid var(--ink)}
+details.more{border-top:1px solid var(--rule);max-width:58rem}
+details.more:last-of-type{border-bottom:1px solid var(--rule)}
+details.more summary{cursor:pointer;font-weight:600;padding:.7rem 0}
+details.more>div{padding:0 0 1rem;font-size:.9rem}
+ul.plain{padding-left:1.1rem;margin:.4rem 0 0} ul.plain li{margin-top:.35rem}
+.first{margin-top:2rem}
+footer{margin-top:2.5rem;color:var(--ink-2);font-size:.84rem}
+footer p{max-width:none}
+
+@media (max-width:60rem){.grid{grid-template-columns:1fr}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:30rem){h1{font-size:1.45rem}.slicers{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+
+<h1>EU oncology portfolio report (public data) for Takeda</h1>
+<p class="meta">Jai Wadhwa · Data Analyst, EUCAN Oncology application · December 2026</p>
+<span class="lbl">PUBLIC DATA · EMA medicines dataset (<span id="emaTs"></span>) · Eurostat hlth_cd_asdr2 standardised death rates · not Takeda internal data · not medical advice</span>
+
+<p class="problem">A EUCAN oncology team has to decide where to put field, access and medical effort for four brands with very different EU histories. This one-page report puts each brand's EU authorisation status next to the size of its disease in each country. Each visual is labelled with the decision it supports.</p>
+
+<div class="report">
+  <div class="slicers">
+    <div class="slicer"><label for="sP">Product</label><select id="sP"></select></div>
+    <div class="slicer"><label for="sG">Country</label><select id="sG"></select></div>
+    <div class="slicer"><label for="sY">Year (death rates)</label><select id="sY"></select></div>
+  </div>
+  <div class="cards" id="cards"></div>
+
+  <div class="grid">
+    <div class="vis wide"><div class="hd"><h3>Portfolio: EU authorisation status (EMA)</h3><span class="cap">click a row to select the product</span></div>
+      <div class="tw"><table class="t" id="vPort"></table></div>
+      <p class="dec"><b>Decision:</b> which brands EUCAN Oncology commercialises itself (Takeda holds the EU marketing authorisation) and which are partner-held, so the work is alliance management and Takeda has no direct EU launch role.</p></div>
+
+    <div class="vis"><div class="hd"><h3 id="vCtyT">Disease burden by country</h3></div>
+      <svg id="vCty" viewBox="0 0 520 470" role="img" aria-label="Standardised death rate by country for the selected indication"></svg>
+      <div class="lg"><span><i class="sw" style="background:var(--acc)"></i>Selected country</span><span><i class="sw" style="background:var(--acc2)"></i>Other countries</span><span><i class="sw" style="background:var(--eu);height:2px;vertical-align:3px"></i>EU27 rate</span></div>
+      <p class="dec"><b>Decision:</b> which countries get priority for medical-education, access and field resources. High-burden countries above the EU27 line are where an under-served patient pool is most likely.</p></div>
+
+    <div class="vis"><div class="hd"><h3 id="vTrT">Trend, 2013–2023</h3></div>
+      <svg id="vTr" viewBox="0 0 520 260" role="img" aria-label="Death rate trend for the selected country against EU27"></svg>
+      <div class="lg"><span><i class="sw" style="background:var(--acc)"></i>Selected country</span><span><i class="sw" style="background:var(--eu)"></i>EU27</span></div>
+      <p class="dec"><b>Decision:</b> the patient-pool assumption in the long-range forecast. A falling rate argues for flat volume assumptions, and a gap that stays above EU27 argues for continued local investment.</p>
+
+      <div class="hd" style="margin-top:.9rem"><h3>EU oncology approvals per year (ATC L01)</h3></div>
+      <svg id="vApp" viewBox="0 0 520 200" role="img" aria-label="EU oncology approvals per year with Takeda-held approvals marked"></svg>
+      <div class="lg"><span><i class="sw" style="background:#9aa3b2"></i>New active substances</span><span><i class="sw" style="background:#d6dae1"></i>Generics / biosimilars</span><span><i class="sw" style="background:var(--acc)"></i>Takeda-held</span></div>
+      <p class="dec"><b>Decision:</b> how crowded the market is at launch and lifecycle milestones. More new oncology approvals in a year mean more competition for the same oncologists' attention and payer budgets.</p></div>
+
+    <div class="vis wide"><div class="hd"><h3>EU rights history</h3><span class="cap">public filings and press releases</span></div>
+      <svg id="vTl" viewBox="0 0 980 190" role="img" aria-label="Timeline of EU authorisations and rights changes for the four products"></svg>
+      <p class="dec"><b>Decision:</b> how much to invest in each brand's lifecycle, and where contracts decide it, such as Iclusig's 2016 European licence to Incyte. Brand investment follows who holds the rights, not who discovered the drug.</p></div>
+  </div>
+</div>
+
+<p class="takeaway" id="takeaway"></p>
+
+<h2>DAX measure set</h2>
+<p class="cap">Model: <code>FactBurden</code> (indication code, sex, country, year, rate) and <code>EMAMedicines</code> (one row per medicine). They share <code>DimProduct</code> (product → indication code and sex), <code>DimGeo</code> and <code>DimYear</code>. The three core measures come first; the rest support the cards and visuals.</p>
+<pre class="dax"><span class="c">-- 1. Death rate: rates are NOT additive, so return a value only at a single country-year grain</span>
+<span class="k">Death Rate</span> =
+<span class="f">IF</span>( <span class="f">HASONEVALUE</span>( DimGeo[Geo] ) && <span class="f">HASONEVALUE</span>( DimYear[Year] ),
+    <span class="f">SELECTEDVALUE</span>( FactBurden[Rate] ) )
+
+<span class="c">-- 2. Burden index vs EU27 (100 = EU average)</span>
+<span class="k">Burden Index vs EU27</span> =
+<span class="f">DIVIDE</span>( [Death Rate],
+        <span class="f">CALCULATE</span>( [Death Rate], DimGeo[Geo] = "EU27_2020" ) ) * 100
+
+<span class="c">-- 3. Ten-year change in the rate</span>
+<span class="k">Rate Change 10y %</span> =
+<span class="f">VAR</span> y = <span class="f">SELECTEDVALUE</span>( DimYear[Year] )
+<span class="f">VAR</span> prior = <span class="f">CALCULATE</span>( [Death Rate], DimYear[Year] = y - 10 )
+<span class="f">RETURN</span> <span class="f">DIVIDE</span>( [Death Rate] - prior, prior )
+
+<span class="c">-- Supporting measures</span>
+<span class="k">Takeda Holds EU MA</span> =
+<span class="f">IF</span>( <span class="f">CONTAINSSTRING</span>( <span class="f">SELECTEDVALUE</span>( EMAMedicines[MA Holder] ), "Takeda" ), "Yes", "No – partner-held" )
+<span class="k">Years Since EU Authorisation</span> =
+<span class="f">DATEDIFF</span>( <span class="f">SELECTEDVALUE</span>( EMAMedicines[MA Date] ), <span class="f">TODAY</span>(), <span class="f">YEAR</span> )
+<span class="k">Oncology Approvals</span> =
+<span class="f">CALCULATE</span>( <span class="f">COUNTROWS</span>( EMAMedicines ), <span class="f">LEFT</span>( EMAMedicines[ATC], 3 ) = "L01" )
+<span class="k">Countries Above EU27</span> =
+<span class="f">COUNTROWS</span>( <span class="f">FILTER</span>( <span class="f">VALUES</span>( DimGeo[Geo] ), [Burden Index vs EU27] > 100 && DimGeo[Geo] <> "EU27_2020" ) )</pre>
+
+<div class="first">
+<details class="more">
+  <summary>Indication mapping (product → Eurostat cause of death)</summary>
+  <div><div class="tw"><table class="dm"><thead><tr><th>Product</th><th>EU indication (EMA)</th><th>Eurostat ICD-10 group</th><th>Fit</th></tr></thead><tbody>
+    <tr><td>Fruzaqla</td><td>Previously treated metastatic colorectal cancer</td><td>C18–C21 colorectal, both sexes</td><td>Close: the same organ site</td></tr>
+    <tr><td>Iclusig</td><td>Resistant or intolerant CML and Ph+ ALL</td><td>C91–C95 all leukaemias, both sexes</td><td>Broad: CML and Ph+ ALL are a small share of all leukaemia</td></tr>
+    <tr><td>Ninlaro</td><td>Multiple myeloma after at least one prior therapy</td><td>C88, C90, C96 other lymphoid and haematopoietic, both sexes</td><td>Proxy: includes myeloma (C90) alongside other conditions</td></tr>
+    <tr><td>Zejula</td><td>Ovarian, fallopian tube and peritoneal cancer maintenance</td><td>C56 ovary, females</td><td>Close for the main tumour type</td></tr>
+  </tbody></table></div></div>
+</details>
+<details class="more">
+  <summary>Data notes and limits</summary>
+  <div><ul class="plain">
+    <li><b>EMA:</b> the official "medicines output" JSON report of centrally authorised medicines, downloaded on the date shown in the label. It gives marketing-authorisation holder, status, authorisation date, latest decision and flags (orphan, conditional, accelerated).</li>
+    <li><b>Eurostat hlth_cd_asdr2:</b> age-standardised death rates per 100,000. I use national and EU27 rows only. Mortality stands in for disease burden; it isn't incidence or prevalence, which Eurostat doesn't publish for cancer.</li>
+    <li><b>Series break:</b> the EU27 rate jumps between 2012 and 2013 (all cancers: 220 → 261), so trends start in 2013.</li>
+    <li><b>Rights history</b> comes from public announcements: ARIAD's European Iclusig licence to Incyte (closed June 2016), Takeda's purchase of ARIAD (completed February 2017), and Takeda's Japan and Asia-Pacific licence for niraparib from TESARO (July 2017). The EU marketing authorisation holders are taken from EMA.</li>
+    <li>No sales, prescription or Takeda internal data. A real EUCAN report would join IQVIA or national sales data to this burden layer.</li>
+  </ul></div>
+</details>
+</div>
+
+<footer>
+  <p>Public EMA and Eurostat data only. Not Takeda internal data, not medical advice, and not from Jai's employer.</p>
+  <p>Jai Wadhwa · <a href="mailto:jai.w8a@gmail.com">jai.w8a@gmail.com</a> · <a href="https://www.linkedin.com/in/jai-wadhwa-8a0b631ba">LinkedIn</a></p>
+</footer>
+</main>
+
+<script>
+const D=/*DATA*/null;
+const ORDER=['Fruzaqla','Iclusig','Ninlaro','Zejula'];
+const P=Object.fromEntries(D.portfolio.map(p=>[p.name_of_medicine,p]));
+const SEX={'C18-C21':'T','C91-C95':'T','C88_C90_C96':'T','C56':'F'};
+const IND={'C18-C21':'colorectal cancer','C91-C95':'leukaemia','C88_C90_C96':'lymphoid & haematopoietic cancers (incl. myeloma)','C56':'ovarian cancer (women)'};
+const R={};D.rates.forEach(([c,s,g,y,v])=>{(R[c+'|'+s]=R[c+'|'+s]||{});(R[c+'|'+s][g]=R[c+'|'+s][g]||{})[y]=v;});
+const rate=(prod,g,y)=>{const p=P[prod];const t=R[p.icd10+'|'+SEX[p.icd10]];return t&&t[g]?t[g][y]:undefined;};
+const pdate=s=>{const [d,m,y]=s.split('/').map(Number);return new Date(Date.UTC(y,m-1,d));};
+const nice=s=>pdate(s).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'});
+const isTk=p=>/takeda/i.test(p.marketing_authorisation_developer_applicant_holder);
+const EUc=['AT','BE','BG','CY','CZ','DE','DK','EE','EL','ES','FI','FR','HR','HU','IE','IT','LT','LU','LV','MT','NL','PL','PT','RO','SE','SI','SK'];
+const EFTA=['CH','NO','IS','LI','UK'];
+document.getElementById('emaTs').textContent='downloaded '+(D.ema_meta.timestamp||'').slice(0,10);
+sP.innerHTML=ORDER.map(n=>`<option>${n}</option>`).join('');
+const geos=['EU27_2020',...EUc,...EFTA].filter(g=>D.geo[g]);
+sG.innerHTML=geos.map(g=>`<option value="${g}"${g==='DE'?' selected':''}>${g==='EU27_2020'?'EU27 (average)':D.geo[g]}</option>`).join('');
+const YRS=[];for(let y=2013;y<=2023;y++)YRS.push(y);
+sY.innerHTML=YRS.map(y=>`<option${y===2023?' selected':''}>${y}</option>`).join('');
+const pct=v=>isFinite(v)?(v>=0?'+':'')+(v*100).toFixed(1)+'%':'–';
+
+function render(){
+  const prod=sP.value,g=sG.value,y=+sY.value,p=P[prod];
+  const r=rate(prod,g,y),eu=rate(prod,'EU27_2020',y),idx=r!=null&&eu?r/eu*100:NaN,by=Math.max(2013,y-10),r10=rate(prod,g,by),ch=r!=null&&r10&&by<y?(r-r10)/r10:NaN;
+  const yrs=Math.floor((Date.now()-pdate(p.marketing_authorisation_date))/31557600000);
+  const above=EUc.filter(c=>{const v=rate(prod,c,y);return v!=null&&eu&&v>eu;}).length;
+  cards.innerHTML=[
+    ['Death rate per 100k',r!=null?r.toFixed(2):'n/a',`${g==='EU27_2020'?'EU27':D.geo[g]} · ${IND[p.icd10]} · ${y}`,'[Death Rate]'],
+    ['Burden index vs EU27',isFinite(idx)?idx.toFixed(0):'–',isFinite(idx)?(Math.round(idx)===100?'at':idx>100?'above':'below')+' the EU average (100)':'no data','[Burden Index vs EU27]'],
+    [by===y-10?'10-year change':'Change since 2013',pct(ch),by<y?`${by} → ${y}`+(by!==y-10?' (series starts 2013)':''):'pick a later year','[Rate Change 10y %]'],
+    ['EU rights',isTk(p)?'Takeda':'Partner',`${p.marketing_authorisation_developer_applicant_holder.split(' ').slice(0,2).join(' ')} · ${yrs} yrs since EU authorisation`,'[Takeda Holds EU MA]'],
+  ].map(c=>`<div class="card"><div class="k">${c[0]}</div><div class="v">${c[1]}</div><div class="s">${c[2]}</div><div class="m">${c[3]}</div></div>`).join('');
+  // portfolio table
+  vPort.innerHTML=`<thead><tr><th>Product</th><th>Substance</th><th>EU therapeutic area</th><th>EU marketing-authorisation holder</th><th>First EU authorisation</th><th>Latest EC decision</th><th>Flags</th></tr></thead><tbody>`+
+    ORDER.map(n=>{const q=P[n];const fl=[q.orphan_medicine==='Yes'&&'orphan',q.accelerated_assessment==='Yes'&&'accelerated assessment',q.conditional_approval==='Yes'&&'conditional'].filter(Boolean);
+    return `<tr class="${n===prod?'sel':''}" data-p="${n}"><td><b>${n}</b></td><td>${q.international_non_proprietary_name_common_name}</td><td>${q.therapeutic_area_mesh.split(';').join(', ')}</td><td><span class="pill ${isTk(q)?'tk':'pt'}">${isTk(q)?'Takeda':'Partner'}</span> ${q.marketing_authorisation_developer_applicant_holder}</td><td>${nice(q.marketing_authorisation_date)}</td><td>${nice(q.european_commission_decision_date)} <span class="cap">(rev. ${q.revision_number})</span></td><td>${fl.map(f=>`<span class="flag">${f}</span>`).join('')||'–'}</td></tr>`;}).join('')+'</tbody>';
+  vPort.querySelectorAll('tr[data-p]').forEach(tr=>tr.onclick=()=>{sP.value=tr.dataset.p;render();});
+  drawCty(prod,g,y,eu); drawTr(prod,g); drawApp(); drawTl(prod);
+  const top=EUc.map(c=>[c,rate(prod,c,y)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]).slice(0,3).map(x=>D.geo[x[0]]);
+  const tkN=ORDER.filter(n=>isTk(P[n])).length;
+  const euCh=(rate(prod,'EU27_2020',2023)-rate(prod,'EU27_2020',2013))/rate(prod,'EU27_2020',2013);
+  takeaway.innerHTML=`<b>Takeaway:</b> Takeda holds the EU marketing authorisation for ${tkN} of the 4 brands (${ORDER.filter(n=>isTk(P[n])).join(' and ')}). Iclusig and Zejula are partner-held in the EU, so EUCAN effort there is alliance management, not launch execution. For ${prod} (${IND[p.icd10]}), ${top.join(', ')} have the highest death rates in ${y}, and ${above} of 27 EU countries are above the EU27 average. The EU27 rate changed ${pct(euCh)} from 2013 to 2023.`;
+}
+function drawCty(prod,g,y,eu){
+  const rows=[...EUc,...EFTA].map(c=>({c,v:rate(prod,c,y)})).filter(x=>x.v!=null).sort((a,b)=>b.v-a.v);
+  const W=520,left=96,right=44,rh=13.5,top=6,H=top+rows.length*rh+16,iw=W-left-right,mx=Math.max(...rows.map(x=>x.v),eu||0)*1.05,X=v=>left+v/mx*iw;
+  vCty.setAttribute('viewBox',`0 0 ${W} ${H}`);
+  vCtyT.textContent=`Disease burden by country: ${IND[P[prod].icd10]}, ${y}`;
+  let s=rows.map((x,i)=>{const yy=top+i*rh;const selc=x.c===g;return`<text x="${left-6}" y="${yy+10}" text-anchor="end" class="${selc?'dk':''}" style="${selc?'font-weight:600':''}">${D.geo[x.c]}</text><rect x="${left}" y="${yy+2}" width="${X(x.v)-left}" height="${rh-4}" fill="${selc?'var(--acc)':'var(--acc2)'}" rx="1.5"><title>${D.geo[x.c]}: ${x.v}</title></rect><text x="${X(x.v)+4}" y="${yy+10}">${x.v.toFixed(1)}</text>`;}).join('');
+  if(eu)s+=`<line x1="${X(eu)}" x2="${X(eu)}" y1="${top}" y2="${H-14}" stroke="var(--eu)" stroke-width="1.5" stroke-dasharray="4 3"/><text x="${X(eu)}" y="${H-3}" text-anchor="middle" class="dk">EU27 ${eu.toFixed(1)}</text>`;
+  vCty.innerHTML=s;
+}
+function drawTr(prod,g){
+  const W=520,H=260,pl=40,pr=60,pt=12,pb=26,iw=W-pl-pr,ih=H-pt-pb;
+  const a=YRS.map(y=>rate(prod,g,y)),b=YRS.map(y=>rate(prod,'EU27_2020',y));
+  const vals=[...a,...b].filter(v=>v!=null),mn=Math.min(...vals)*0.92,mx=Math.max(...vals)*1.05,X=i=>pl+i/(YRS.length-1)*iw,Y=v=>pt+ih*(mx-v)/(mx-mn);
+  vTrT.textContent=`Trend, 2013–2023: ${g==='EU27_2020'?'EU27':D.geo[g]} vs EU27`;
+  let s='';[mn+(mx-mn)*.25,mn+(mx-mn)*.75].forEach(v=>{s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${pl-5}" y="${Y(v)+4}" text-anchor="end">${v.toFixed(1)}</text>`;});
+  YRS.forEach((y,i)=>{if(i%2===0)s+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle">${y}</text>`;});
+  const line=(arr,col,lab)=>{const pts=arr.map((v,i)=>v==null?null:`${X(i)},${Y(v)}`).filter(Boolean).join(' ');const li=arr.map((v,i)=>[v,i]).filter(x=>x[0]!=null).pop();
+    return `<polyline fill="none" stroke="${col}" stroke-width="2" points="${pts}"/>`+arr.map((v,i)=>v==null?'':`<circle cx="${X(i)}" cy="${Y(v)}" r="2.4" fill="${col}"><title>${YRS[i]}: ${v}</title></circle>`).join('')+(li?`<text x="${X(li[1])+6}" y="${Y(li[0])+4}" style="fill:${col}">${lab}</text>`:'');};
+  if(g!=='EU27_2020')s+=line(a,'var(--acc)',D.geo[g].split(' ')[0]);
+  s+=line(b,'var(--eu)','EU27');
+  vTr.innerHTML=s;
+}
+function drawApp(){
+  const W=520,H=200,pl=30,pr=8,pt=10,pb=24,iw=W-pl-pr,ih=H-pt-pb,ys=[];for(let y=2010;y<=2026;y++)ys.push(y);
+  const by=ys.map(y=>{const r=D.oncology.filter(o=>o[1]===y);return{y,newS:r.filter(o=>!o[4]).length,gen:r.filter(o=>o[4]).length,tk:r.filter(o=>/takeda/i.test(o[2])).map(o=>o[0])};});
+  const mx=Math.max(...by.map(b=>b.newS+b.gen))*1.12,Y=v=>pt+ih*(1-v/mx),bw=iw/ys.length;
+  let s='';[mx*.4,mx*.8].forEach(v=>{s+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${pl-4}" y="${Y(v)+4}" text-anchor="end">${Math.round(v)}</text>`;});
+  by.forEach((b,i)=>{const x=pl+i*bw+bw*.15,w=bw*.7;
+    s+=`<rect x="${x}" y="${Y(b.newS)}" width="${w}" height="${Y(0)-Y(b.newS)}" fill="#9aa3b2"><title>${b.y}: ${b.newS} new substances</title></rect><rect x="${x}" y="${Y(b.newS+b.gen)}" width="${w}" height="${Y(b.newS)-Y(b.newS+b.gen)}" fill="#d6dae1"><title>${b.y}: ${b.gen} generics/biosimilars</title></rect>`;
+    b.tk.forEach((n,j)=>{s+=`<circle cx="${x+w/2}" cy="${Y(b.newS+b.gen)-8-j*12}" r="4.5" fill="var(--acc)"><title>${n} (${b.y})</title></circle><text x="${x+w/2+7}" y="${Y(b.newS+b.gen)-5-j*12}" class="dk" style="font-size:9.5px">${n}</text>`;});
+    if(i%2===0)s+=`<text x="${x+w/2}" y="${H-7}" text-anchor="middle">${String(b.y).slice(2)}</text>`;});
+  vApp.innerHTML=s;
+}
+function drawTl(sel){
+  const W=980,H=190,pl=90,pr=60,t0=2012,t1=2027,X=y=>pl+(y-t0)/(t1-t0)*(W-pl-pr);
+  const ev={
+    Iclusig:[[P.Iclusig.marketing_authorisation_date,'EU authorisation (ARIAD)'],['01/06/2016','EU rights licensed to Incyte'],['16/02/2017','Takeda completes ARIAD purchase']],
+    Ninlaro:[[P.Ninlaro.marketing_authorisation_date,'EU authorisation (Takeda)']],
+    Zejula:[[P.Zejula.marketing_authorisation_date,'EU authorisation'],['27/07/2017','Takeda licenses Japan + APAC rights']],
+    Fruzaqla:[[P.Fruzaqla.marketing_authorisation_date,'EU authorisation (Takeda)']]};
+  const yr=s=>{const d=pdate(s);return d.getUTCFullYear()+d.getUTCMonth()/12+d.getUTCDate()/365;};
+  let s='';for(let y=t0;y<=t1;y++){s+=`<line x1="${X(y)}" x2="${X(y)}" y1="10" y2="${H-22}" stroke="var(--grid)"/>`;if(y%2===0)s+=`<text x="${X(y)}" y="${H-6}" text-anchor="middle">${y}</text>`;}
+  ORDER.forEach((n,i)=>{const yy=24+i*38,tk=isTk(P[n]),col=tk?'var(--acc)':'var(--part)',st=yr(P[n].marketing_authorisation_date);
+    s+=`<text x="${pl-10}" y="${yy+4}" text-anchor="end" class="dk" style="font-weight:${n===sel?700:400}">${n}</text>`;
+    s+=`<line x1="${X(st)}" x2="${X(2026.92)}" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="${n===sel?5:3}" stroke-opacity=".55"/>`;
+    ev[n].forEach(([d,l],j)=>{const x=X(yr(d));s+=`<circle cx="${x}" cy="${yy}" r="5" fill="${col}" stroke="#fff" stroke-width="1.5"><title>${nice(d)}: ${l}</title></circle><text x="${x+(j%2?-7:7)}" y="${yy-(j%2?-14:8)}" text-anchor="${j%2?'end':'start'}" style="font-size:10px">${l} · ${pdate(d).getUTCFullYear()}</text>`;});
+    s+=`<text x="${X(2026.95)}" y="${yy+4}" style="font-size:9.5px;fill:${col}">${tk?'Takeda':'partner'}</text>`;});
+  vTl.innerHTML=s;
+}
+['sP','sG','sY'].forEach(id=>document.getElementById(id).onchange=render);
+render();
+</script>
+</body>
+</html>
